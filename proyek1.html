@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portof PayungDev</title>
+<style>
+/* Reset dan dasar */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    line-height: 1.6;
+    background: #121212; /* Warna latar belakang gelap */
+    color: #f0f0f0;
+    scroll-behavior: smooth;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Background angka biner bergerak */
+.binary-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+    overflow: hidden;
+    background-color: #00ff00;
+    opacity: 0.2;
+}
+
+.binary-line {
+    position: absolute;
+    top: -50px;
+    font-family: monospace;
+    font-weight: bold;
+    font-size: 70px;
+    color: rgb(0, 255, 0);
+    white-space: nowrap;
+    will-change: transform, color;
+}
+
+/* Tampilan login dengan background gambar */
+#loginContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Background gambar di sini */
+    background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?ixlib=rb-4.0.1&auto=format&fit=crop&w=1600&q=80'); /* Ganti URL sesuai gambar Anda */
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    font-family: 'Poppins', sans-serif;
+    /* Tambahkan overlay semi-transparent agar teks tetap terbaca */
+    background-repeat: no-repeat;
+}
+
+#loginBox {
+    background: rgba(30, 30, 30, 0.8); /* Warna latar gelap semi-transparan agar kontras */
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    width: 350px;
+    max-width: 90%;
+    text-align: center;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    animation: fadeIn 1s ease forwards;
+}
+
+/* Judul login */
+#loginBox h2 {
+    font-size: 2em;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+}
+
+/* Input login */
+#loginBox input {
+    width: 100%;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    border: none;
+    background: rgba(255,255,255,0.2);
+    font-size: 1em;
+    color: #fff;
+    transition: background 0.3s, box-shadow 0.3s, transform 0.2s;
+}
+#loginBox input:focus {
+    outline: none;
+    background: rgba(255,255,255,0.3);
+    box-shadow: 0 0 10px #fff;
+}
+
+/* Tombol login */
+#loginBox button {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #00f2fe, #4facfe);
+    color: #fff;
+    font-size: 1.1em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+#loginBox button:hover {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    box-shadow: 0 0 20px rgba(0,0,0,0.2);
+}
+
+/* Gaya bagian utama setelah login, diatur tampil saat login berhasil */
+header,
+section,
+footer {
+    display: none; /* disembunyikan awal, akan tampil setelah login */
+}
+
+/* Tampilan utama */
+header {
+    position: sticky;
+    top: 0;
+    background: rgba(18, 18, 18, 0.8);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 40px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    z-index: 999;
+    transition: all 0.3s ease;
+}
+
+header .logo {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #f0f0f0;
+    letter-spacing: 2px;
+}
+
+/* Navigasi utama */
+nav ul {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+}
+
+nav ul li a {
+    text-decoration: none;
+    color: #f0f0f0;
+    font-weight: 600;
+    font-size: 1em;
+    padding: 8px 12px;
+    border-radius: 6px;
+    transition: background 0.3s, color 0.3s;
+}
+
+/* Hover menu */
+nav ul li a:hover,
+nav ul li a:focus {
+    background-color: #f0f0f0;
+    color: #222;
+}
+
+nav ul li a.grey-menu {
+    background-color: grey;
+    color: #f0f0f0;
+}
+nav ul li a.grey-menu:hover,
+nav ul li a.grey-menu:focus {
+    background-color: #999;
+    color: #f0f0f0;
+}
+
+/* Section umum */
+section {
+    padding: 80px 20px;
+    max-width: 1200px;
+    margin: auto;
+    position: relative;
+    display: none; /* akan diatur tampil saat login berhasil */
+}
+
+/* Intro / About */
+.intro {
+    text-align: center;
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 40px 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    margin-bottom: 60px;
+    animation: fadeIn 1.5s ease-out;
+    color: #f0f0f0;
+}
+
+/* Proyek */
+.projects {
+    margin-bottom: 60px;
+}
+
+.projects h2 {
+    text-align: center;
+    font-size: 2.2em;
+    margin-bottom: 40px;
+    color: #f0f0f0;
+    position: relative;
+}
+
+/* Modifikasi bagian project-card dengan background dark green */
+.project-card {
+    background-color: #006400; /* dark green */
+    border-radius: 15px;
+    padding: 30px;
+    margin-bottom: 30px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    transition: transform 0.3s, box-shadow 0.3s, background-color 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideUp 1s forwards;
+}
+
+.project-card:nth-child(1) {
+    animation-delay: 0.2s;
+}
+.project-card:nth-child(2) {
+    animation-delay: 0.4s;
+}
+.project-card:nth-child(3) {
+    animation-delay: 0.6s;
+}
+
+.project-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+}
+
+/* Pendidikan */
+.education {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 40px 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    margin-bottom: 60px;
+}
+
+.education h2 {
+    text-align: center;
+    font-size: 2.2em;
+    margin-bottom: 40px;
+    color: #f0f0f0;
+}
+
+/* Pengalaman Kerja dan Divisi */
+.experience,
+.division {
+    background: rgba(255,255,255,0.1);
+    border-radius: 15px;
+    padding: 40px 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    margin-bottom: 60px;
+    background-color: #006400; /* dark green */
+}
+
+.experience h2,
+.division h2 {
+    text-align: center;
+    font-size: 2.2em;
+    margin-bottom: 40px;
+}
+
+/* Kontak */
+.contact {
+    background: rgba(255,255,255,0.15);
+    border-radius: 15px;
+    padding: 40px 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    margin-bottom: 60px;
+    text-align: center;
+    color: #f0f0f0;
+    background-color: #006400;
+}
+
+.contact h2 {
+    font-size: 2.2em;
+    margin-bottom: 30px;
+}
+
+/* Form input dan tombol */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    max-width: 600px;
+    margin: auto;
+}
+
+input, textarea {
+    padding: 14px;
+    border: 1px solid #555;
+    border-radius: 8px;
+    font-size: 1em;
+    background-color: #222;
+    color: #f0f0f0;
+    transition: border-color 0.3s, background-color 0.3s, color 0.3s;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    border-color: #f0f0f0;
+    background-color: #333;
+}
+
+button {
+    padding: 14px;
+    background-color: #f0f0f0;
+    color: #222;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+button:hover {
+    background-color: #ccc;
+}
+
+/* Footer */
+footer {
+    background-color: #222;
+    color: #f0f0f0;
+    text-align: center;
+    padding: 20px 10px;
+    margin-top: 60px;
+    font-size: 1em;
+}
+
+/* Animasi dan Efek */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- Tampilan login dengan background gambar -->
+<div id="loginContainer">
+    <div id="loginBox">
+        <h2>Selamat Datang</h2>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Username" required />
+            <input type="password" id="password" placeholder="Password" required />
+            <button type="submit">Masuk</button>
+        </form>
+    </div>
+</div>
+
+<!-- Background angka biner bergerak -->
+<div class="binary-background" id="binaryBackground"></div>
+
+<header>
+    <h1 class="logo">Portof PayungDev</h1>
+    <nav>
+        <ul>
+            <li><a href="ayyriel kasus.html" class="grey-menu">Tentang</a></li>
+            <li><a href="#projects" class="grey-menu">Proyek</a></li>
+            <li><a href="#education" class="grey-menu">Pendidikan</a></li>
+            <li><a href="#experience" class="grey-menu">Pengalaman</a></li>
+            <li><a href="#division" class="grey-menu">Divisi</a></li>
+            <li><a href="#contact" class="grey-menu">Hubungi</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section class="intro" id="about">
+    <h1>Halo, Saya Alvitho P Sipayung</h1>
+    <p>Saya adalah seorang Network Engineer yang beralih ke Software Engineer. Saya memiliki Basic di bidang Jaringan, dan sedikit memiiki pemahaman dibidang website.</p>
+</section>
+
+<!-- Bagian Pendidikan -->
+<section class="education" id="education">
+    <h2>Pendidikan</h2>
+    <ul>
+        <li>Universitas UTDI JOGJA - S1 Teknik Informatika (2018 - 2022)</li>
+        <li>SMK TELKOM 1 MEDAN - TKJ (2021 - 2024)</li>
+        <li>SMP ST. IGNASIUS MEDAN (2018 - 2021)</li>
+        <li>SD ST. IGNASIUS MEDAN (2012 - 2018)</li>
+        <li>TK ST. IGNASIUS MEDAN (2010 - 2012)</li>
+    </ul>
+</section>
+
+<!-- Bagian Pengalaman Kerja -->
+<section class="experience" id="experience">
+    <h2>Pengalaman Kerja</h2>
+    <ul>
+        <li>Web Developer di Perusahaan DEF (2022 - Sekarang)</li>
+        <li>Intern di Startup GHI (2021)</li>
+    </ul>
+</section>
+
+<!-- Bagian Divisi -->
+<section class="division" id="division">
+    <h2>Divisi</h2>
+    <ul>
+        <li>Divisi Pengembangan Web</li>
+        <li>Divisi Desain UI/UX</li>
+    </ul>
+</section>
+
+<section class="projects" id="projects">
+    <h2>Proyek Saya</h2>
+    <div class="project-card">
+        <h3>Proyek 1</h3>
+        <p>Website portofolio pribadi dengan desain minimalis dan efek animasi yang halus.</p>
+    </div>
+    <div class="project-card">
+        <h3>Proyek 2</h3>
+        <p>Aplikasi web yang responsif dengan fitur interaktif dan tampilan modern.</p>
+    </div>
+    <div class="project-card">
+        <h3>Proyek 3</h3>
+        <p>Landing page produk dengan animasi fade-in dan transisi yang menarik.</p>
+    </div>
+</section>
+
+<!-- Kontak -->
+<section class="contact" id="contact">
+    <h2>Hubungi Saya</h2>
+    <form>
+        <input type="text" placeholder="Nama" required />
+        <input type="email" placeholder="Email" required />
+        <textarea rows="5" placeholder="Pesan" required></textarea>
+        <button type="submit">Kirim Pesan</button>
+    </form>
+</section>
+
+<!-- Footer -->
+<footer>
+    <p>&copy; 2024 Portofolio Saya. All rights reserved.</p>
+</footer>
+
+<script>
+// Membuat angka biner bergerak secara acak dan berbeda jalur (mode malam)
+const container = document.getElementById('binaryBackground');
+
+const columns = 20; // jumlah kolom
+const linesPerColumn = 5; // jumlah garis per kolom
+const moveDuration = 30; // durasi pergerakan dalam detik
+
+function getRandomColor() {
+    const r = Math.floor(Math.random() * 256);
+    const g = Math.floor(Math.random() * 256);
+    const b = Math.floor(Math.random() * 256);
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
+// Membuat garis angka biner untuk setiap kolom dan jalur secara acak
+function createBineryLine(columnIndex) {
+    const line = document.createElement('div');
+    line.className = 'binary-line';
+
+    // Membuat teks angka biner acak
+    let text = '';
+    const length = Math.floor(Math.random() * 20) + 20;
+    for (let i=0; i<length; i++) {
+        text += Math.random() > 0.5 ? '1' : '0';
+    }
+    line.innerText = text;
+    line.style.color = getRandomColor();
+
+    // Mengatur posisi awal berdasarkan kolom
+    const columnWidth = 100 / columns;
+    line.style.left = (columnIndex * columnWidth) + '%';
+
+    // Posisi awal secara acak di atas
+    line.style.top = '-50px';
+
+    container.appendChild(line);
+
+    // Animasi bergerak ke bawah secara acak dan berantakan
+    const translateY = 1200 + Math.random() * 200; // posisi akhir
+    const rotateDeg = (Math.random() - 0.5) * 360; // rotasi acak
+
+    line.animate([
+        { transform: `translateY(0px) rotate(${rotateDeg}deg)` },
+        { transform: `translateY(${translateY}px) rotate(${rotateDeg}deg)` }
+    ], {
+        duration: moveDuration * 1000,
+        iterations: 1,
+        easing: 'linear'
+    }).onfinish = () => {
+        // Setelah selesai, hapus elemen
+        if (line.parentNode) {
+            line.parentNode.removeChild(line);
+        }
+    };
+
+    // Perubahan warna secara acak setiap 0.5 detik
+    const colorInterval = setInterval(() => {
+        line.style.color = getRandomColor();
+    }, 500);
+
+    // Bersihkan interval setelah animasi selesai
+    setTimeout(() => {
+        clearInterval(colorInterval);
+    }, moveDuration * 1000);
+}
+
+// Membuat semua garis angka biner di jalur berbeda secara acak
+function createAllLines() {
+    for (let col=0; col<columns; col++) {
+        // Untuk setiap kolom, buat beberapa garis secara acak
+        const linesCount = Math.floor(Math.random() * linesPerColumn) + 1;
+        for (let i=0; i<linesCount; i++) {
+            createBineryLine(col);
+        }
+    }
+}
+
+// Inisialisasi
+createAllLines();
+
+// Membuat garis baru secara acak setiap 2 detik
+setInterval(() => {
+    createAllLines();
+}, 2000);
+
+// Script login
+const loginContainer = document.getElementById('loginContainer');
+const loginForm = document.getElementById('loginForm');
+
+loginForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    const validUser = 'payung';
+    const validPass = '23';
+
+    if (username === validUser && password === validPass) {
+        // Sembunyikan login
+        loginContainer.style.display = 'none';
+
+        // Tampilkan semua bagian utama
+        document.querySelector('header').style.display = 'flex';
+        document.querySelector('.intro').style.display = 'block';
+        document.querySelector('.projects').style.display = 'block';
+        document.querySelector('.education').style.display = 'block';
+        document.querySelector('.experience').style.display = 'block';
+        document.querySelector('.division').style.display = 'block';
+        document.querySelector('.contact').style.display = 'block';
+        document.querySelector('footer').style.display = 'block';
+
+    } else {
+        alert('Username atau password salah!');
+    }
+});
+
+// Awalnya sembunyikan bagian utama
+document.querySelector('header').style.display = 'none';
+document.querySelector('.intro').style.display = 'none';
+document.querySelector('.projects').style.display = 'none';
+document.querySelector('.education').style.display = 'none';
+document.querySelector('.experience').style.display = 'none';
+document.querySelector('.division').style.display = 'none';
+document.querySelector('.contact').style.display = 'none';
+document.querySelector('footer').style.display = 'none';
+
+</script>
+</body>
+</html>
